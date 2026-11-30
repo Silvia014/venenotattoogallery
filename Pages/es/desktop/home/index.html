@@ -203,6 +203,8 @@
     const poster = new Image();
     let scheduled = false;
 
+    const isMobile = window.matchMedia("(max-width: 767px)").matches;
+
     function startVideo() {
         if (scheduled) return;
         scheduled = true;
@@ -212,15 +214,23 @@
                 video.addEventListener("error", function () {
                     video.src = originalSrc;
                 }, { once: true });
-                video.src = window.matchMedia("(max-width: 767px)").matches
+                video.src = isMobile
                     ? "/Resources/files/veneno-hero-mobile.mp4"
                     : "/Resources/files/veneno-hero-desktop.mp4";
             });
         });
     }
 
-    poster.onload = startVideo;
-    poster.onerror = startVideo;
+    function onPosterReady() {
+        if (isMobile || document.readyState === "complete") {
+            startVideo();
+        } else {
+            window.addEventListener("load", startVideo, { once: true });
+        }
+    }
+
+    poster.onload = onPosterReady;
+    poster.onerror = onPosterReady;
     poster.src = video.poster;
 })();
 </script> 
