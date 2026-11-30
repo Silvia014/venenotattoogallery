@@ -251,7 +251,15 @@ div.copyright {
         if (isMobile || document.readyState === "complete") {
             startVideo();
         } else {
-            window.addEventListener("load", startVideo, { once: true });
+            // Keep late-loading resources from holding the banner on its still frame.
+            const timeout = window.setTimeout(startWhenReady, 1500);
+            window.addEventListener("load", startWhenReady, { once: true });
+
+            function startWhenReady() {
+                window.clearTimeout(timeout);
+                window.removeEventListener("load", startWhenReady);
+                startVideo();
+            }
         }
     }
 
